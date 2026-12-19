@@ -22,8 +22,10 @@ import numpy as np
 from src.dd_hinf_synthesis import (
     SynthesisResult,
     TeleopSimResult,
+    build_unconstrained_lqr_baseline,
     build_unconstrained_pd_baseline,
     collect_blind_pe_data,
+    compute_true_discrete_hinf,
     simulate_teleop_closed_loop,
     synthesize_dd_hinf_theorem1,
     synthesize_nominal_ct_hinf,
@@ -33,6 +35,7 @@ from src.surgical_teleop_plant import (
     build_palpation_scenario,
     build_teleop_matrices,
     config_summary,
+    showdown_plant_config,
 )
 from src.visualize import (
     plot_case1_benchmark,
@@ -59,41 +62,73 @@ def _syn_dict(s: SynthesisResult) -> Dict[str, object]:
 
 def export_blender_recording(
     res_dd: TeleopSimResult,
-    res_pd: TeleopSimResult,
+    res_lqr: TeleopSimResult,
     syn_dd: SynthesisResult,
     cal_U: np.ndarray,
     cal_X: np.ndarray,
+    cal_smin: float,
+    lqr_eig: float,
     cfg: TeleopPlantConfig,
     out_path: Path,
 ) -> None:
-    """Export complete physics & certification trajectory for photorealistic Blender 4.5 HD video."""
+    """Export complete 2-Act Side-by-Side Showdown physics trajectory for Blender 4.5 HD video.
+
+    Act 1 (cal_*): N=30 blind open-loop PE excitation samples (A=?, B_u=?, |U| <= u_max).
+    Act 2 (dd_* vs lqr_*): Synchronized head-to-head stress showdown on identical liver bed,
+      hidden stiff tumor (5.5x stiffness jump), respiratory cough heave, +/-3.5 N motor limit,
+      and 15.0 mm hard organ perforation depth floor.
+    """
     P_inv = np.linalg.inv(syn_dd.P_ellip)
     cov2d = (P_inv[np.ix_([2, 4], [2, 4])] * (cfg.w_op_max ** 2) * 100.0).tolist()
+    lqr_xs_mm = res_lqr.x[:, 4] * 10.0
+    lqr_sat_mask = np.any(np.abs(res_lqr.u_cmd) > cfg.u_max_n + 1e-6, axis=1)
+    lqr_perf_mask = lqr_xs_mm > cfg.x_max_cm * 10.0 + 1e-6
+
     payload = {
+        "mode": "two_act_side_by_side_showdown",
         "dt": cfg.dt,
         "x_max_mm": cfg.x_max_cm * 10.0,
         "u_max_N": cfg.u_max_n,
         "w_op_max_N": cfg.w_op_max,
-        "gamma_certified": syn_dd.gamma_certified,
-        "gamma_true": syn_dd.gamma_true,
+        "w_cal_max_N": cfg.w_cal_max,
+        "gamma_certified": round(syn_dd.gamma_certified, 4),
+        "gamma_true": round(syn_dd.gamma_true, 4),
+        "dd_solve_ms": round(syn_dd.solve_time_ms, 1),
+        "dd_eig": round(syn_dd.spectral_radius, 4),
+        "lqr_eig": round(lqr_eig, 4),
+        "cal_N": int(cal_U.shape[1]),
+        "cal_smin": round(cal_smin, 2),
         "ellip_cov2d_mm2": cov2d,
+        # Act 1: Blind pre-contact PE calibration (N=30 samples = 3.0 s)
         "cal_U": np.round(cal_U, 4).tolist(),
         "cal_X_mm": np.round(cal_X[[2, 4], :] * 10.0, 4).tolist(),
+        # Act 2: Head-to-Head Showdown (18.0 s, 181 samples)
         "t": np.round(res_dd.t, 4).tolist(),
-        "xm_mm": np.round(res_dd.x[:, 2] * 10.0, 4).tolist(),
-        "xs_mm": np.round(res_dd.x[:, 4] * 10.0, 4).tolist(),
-        "pd_xs_mm": np.round(res_pd.x[:, 4] * 10.0, 4).tolist(),
-        "u_m": np.round(res_dd.u[:, 0], 4).tolist(),
-        "u_s": np.round(res_dd.u[:, 1], 4).tolist(),
-        "pd_u_cmd_m": np.round(res_pd.u_cmd[:, 0], 4).tolist(),
-        "f_h": np.round(res_dd.f_h, 4).tolist(),
-        "f_e": np.round(res_dd.f_e, 4).tolist(),
         "scan_mm": np.round(res_dd.scan_mm, 4).tolist(),
         "k_e_true": np.round(res_dd.k_e_true, 4).tolist(),
-        "k_e_est": np.round(res_dd.k_e_est, 4).tolist(),
         "tumor_prob": np.round(res_dd.tumor_prob, 4).tolist(),
-        "V_ratio": np.round(res_dd.V_ellip / (cfg.w_op_max ** 2), 4).tolist(),
         "phases": res_dd.phases,
+        # RIGHT organ bed: Proposed Theorem 1 DD-H_inf (NO PLANT MODEL)
+        "xm_mm": np.round(res_dd.x[:, 2] * 10.0, 4).tolist(),
+        "xs_mm": np.round(res_dd.x[:, 4] * 10.0, 4).tolist(),
+        "u_m": np.round(res_dd.u[:, 0], 4).tolist(),
+        "u_s": np.round(res_dd.u[:, 1], 4).tolist(),
+        "u_cmd_s": np.round(res_dd.u_cmd[:, 1], 4).tolist(),
+        "f_h": np.round(res_dd.f_h, 4).tolist(),
+        "f_e": np.round(res_dd.f_e, 4).tolist(),
+        "k_e_est": np.round(res_dd.k_e_est, 4).tolist(),
+        "V_ratio": np.round(res_dd.V_ellip / (cfg.w_op_max ** 2), 4).tolist(),
+        # LEFT organ bed: Classical Unconstrained LQR (EXACT PLANT MODEL, NO THEOREM 1 LMI)
+        "lqr_xm_mm": np.round(res_lqr.x[:, 2] * 10.0, 4).tolist(),
+        "lqr_xs_mm": np.round(lqr_xs_mm, 4).tolist(),
+        "lqr_u_s": np.round(res_lqr.u[:, 1], 4).tolist(),
+        "lqr_u_cmd_s": np.round(res_lqr.u_cmd[:, 1], 4).tolist(),
+        "lqr_u_cmd_max": np.round(np.max(np.abs(res_lqr.u_cmd), axis=1), 4).tolist(),
+        "lqr_f_e": np.round(res_lqr.f_e, 4).tolist(),
+        "lqr_sat_mask": [bool(v) for v in lqr_sat_mask],
+        "lqr_perf_mask": [bool(v) for v in lqr_perf_mask],
+        "lqr_perf_cum": [int(v) for v in np.cumsum(lqr_perf_mask)],
+        "lqr_sat_cum": [int(v) for v in np.cumsum(lqr_sat_mask)],
     }
     out_path.write_text(json.dumps(payload), encoding="utf-8")
 
@@ -229,7 +264,27 @@ def run_all(n_repeat: int = 10, skip_gif: bool = False) -> Dict[str, object]:
             u_sweep_runs[um] = r_u
             u_sweep_metrics[f"{um:.0f}N"] = r_u.metrics
 
-    # Generate all 3 publication figures + Blender recording JSON
+    # Head-to-Head High-Stress Showdown (Phantom-class +/-3.5 N motor ceiling, 15.0 mm depth floor)
+    print("\n5b/6 Running Head-to-Head Stress Showdown (Classical LQR vs Theorem 1 DD-Hinf)...")
+    cfg_sd = showdown_plant_config()
+    mats_sd = build_teleop_matrices(cfg_sd)
+    cal_sd = collect_blind_pe_data(mats_sd, cfg_sd, N=30, w_cal=cfg_sd.w_cal_max, seed=42, min_smin=99.0)
+    syn_sd_dd = synthesize_dd_hinf_theorem1(cal_sd, mats_sd, cfg_sd, alpha=0.08, multiplier_mode="fbsp_diag")
+    syn_sd_berb = synthesize_dd_hinf_theorem1(cal_sd, mats_sd, cfg_sd, alpha=0.08, multiplier_mode="berberich_scalar")
+    assert syn_sd_dd.feasible and syn_sd_dd.K is not None and syn_sd_dd.P_ellip is not None
+    K_lqr_sd = build_unconstrained_lqr_baseline(mats_sd)
+    _, eig_lqr_sd = compute_true_discrete_hinf(mats_sd, K_lqr_sd)
+    sc_sd = build_palpation_scenario("showdown_stress")
+    res_sd_dd = simulate_teleop_closed_loop(syn_sd_dd.K, syn_sd_dd.P_ellip, mats_sd, sc_sd, cfg_sd, "dd_hinf_fbsp")
+    res_sd_lqr = simulate_teleop_closed_loop(K_lqr_sd, None, mats_sd, sc_sd, cfg_sd, "unconstrained_lqr")
+    print(f"   Showdown DD-Hinf  | MaxDepth={res_sd_dd.metrics['max_slave_depth_mm']:5.2f}mm (viol={res_sd_dd.metrics['depth_violations']}) "
+          f"| MaxU={res_sd_dd.metrics['max_u_cmd_N']:4.2f}N (sat={res_sd_dd.metrics['actuator_sat_steps']}) "
+          f"| V/w2={res_sd_dd.metrics['max_V_ratio']:.2f} | gamma_cert={syn_sd_dd.gamma_certified:.3f} (Berb={syn_sd_berb.gamma_certified:.3f})")
+    print(f"   Showdown LQR      | MaxDepth={res_sd_lqr.metrics['max_slave_depth_mm']:5.2f}mm (viol={res_sd_lqr.metrics['depth_violations']}) "
+          f"| MaxU={res_sd_lqr.metrics['max_u_cmd_N']:5.1f}N (sat={res_sd_lqr.metrics['actuator_sat_steps']}) "
+          f"| eig(A+BuK)={eig_lqr_sd:.3f}")
+
+    # Generate all 3 publication figures + 2-Act Side-by-Side Blender recording JSON
     plot_case1_benchmark(cases_out["uniform_benchmark"], cfg, media_dir / "teleop_case1_benchmark.png")
     plot_case2_palpation(
         cases_out["tumor_palpation"]["dd_hinf_fbsp"],
@@ -241,9 +296,7 @@ def run_all(n_repeat: int = 10, skip_gif: bool = False) -> Dict[str, object]:
         media_dir / "teleop_case3_ablation.png",
     )
     export_blender_recording(
-        cases_out["tumor_palpation"]["dd_hinf_fbsp"],
-        cases_out["tumor_palpation"]["unconstrained_pd"],
-        best_syn, cal_data.U, cal_data.X, cfg,
+        res_sd_dd, res_sd_lqr, syn_sd_dd, cal_sd.U, cal_sd.X, cal_sd.sigma_min_xu, eig_lqr_sd, cfg_sd,
         results_dir / "blender_teleop_recording.json",
     )
 
@@ -277,6 +330,15 @@ def run_all(n_repeat: int = 10, skip_gif: bool = False) -> Dict[str, object]:
         },
         "repeatability_10seed": repeat_stats,
         "u_max_sweep": u_sweep_metrics,
+        "showdown_stress": {
+            "plant_config": config_summary(cfg_sd),
+            "calibration_smin": round(cal_sd.sigma_min_xu, 3),
+            "dd_hinf_fbsp_syn": _syn_dict(syn_sd_dd),
+            "berberich_syn": _syn_dict(syn_sd_berb),
+            "lqr_open_table_eig": round(eig_lqr_sd, 4),
+            "dd_hinf_fbsp": res_sd_dd.metrics,
+            "unconstrained_lqr": res_sd_lqr.metrics,
+        },
     }
     out_json = results_dir / "teleop_metrics.json"
     out_json.write_text(json.dumps(payload, indent=2), encoding="utf-8")

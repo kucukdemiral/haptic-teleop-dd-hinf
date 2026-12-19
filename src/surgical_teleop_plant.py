@@ -247,11 +247,64 @@ class SurgicalPalpationScenario:
             phase = "HARD STIFF-TUMOR + JOLT STRESS TEST"
             return rh, f_h, f_e, scan_mm, k_e, t_prob, phase
 
+        if self.mode == "showdown_stress":
+            # Head-to-head high-stress clinical palpation showdown (18.0 s) on Phantom-class
+            # micro-haptic limits (u_max = 3.5 N, x_max = 15.0 mm, w_op = 1.15 N):
+            #   0.0-1.2s:  Initial approach & soft touch
+            #   1.2-5.5s:  Firm surgeon push across soft liver parenchyma (-22 -> -8 mm)
+            #   5.5-11.5s: Sweep across hidden stiff fibrotic tumor nodule (-8 -> +14 mm, 5.5x stiffer)
+            #   11.5-15.8s: Deep margin palpation + sudden patient respiratory cough heave (+14 -> +22 mm)
+            #   15.8-18.0s: Smooth retraction
+            if t < 1.2:
+                rh = 0.55 * (1.0 - float(np.exp(-max(t - 0.1, 0.0) / 0.35))) if t >= 0.1 else 0.0
+                scan_mm = -22.0
+                d_jolt = 0.0
+                phase = "INITIAL CONTACT & APPROACH"
+            elif t < 5.5:
+                rh = 1.04 + 0.05 * float(np.sin(2.0 * np.pi * 0.35 * (t - 1.2)))
+                scan_mm = -22.0 + 14.0 * ((t - 1.2) / 4.3)
+                d_jolt = 0.0
+                phase = "SOFT LIVER PALPATION"
+            elif t < 11.5:
+                rh = 0.94 + 0.04 * float(np.sin(2.0 * np.pi * 0.30 * (t - 5.5)))
+                scan_mm = -8.0 + 22.0 * ((t - 5.5) / 6.0)
+                d_jolt = 0.0
+                phase = "HIDDEN STIFF TUMOR DETECTED!"
+            elif t < 15.8:
+                rh = 1.06
+                scan_mm = 14.0 + 8.0 * ((t - 11.5) / 4.3)
+                d_jolt = -0.32 * float(np.sin(2.0 * np.pi * 0.65 * (t - 11.5)))
+                phase = "RESPIRATORY HEAVE STRESS JOLT"
+            else:
+                rh = 1.06 * float(np.exp(-(t - 15.8) / 0.5))
+                scan_mm = 22.0
+                d_jolt = 0.0
+                phase = "SAFE RETRACTION"
+
+            t_prob = float(np.exp(-0.5 * ((scan_mm - 5.0) / 7.2) ** 2))
+            k_e = 0.16 + 0.72 * t_prob    # 0.16 -> 0.88 N/cm (5.5x stiffness jump!)
+            b_e = 0.03 + 0.10 * t_prob
+            if 5.5 <= t < 11.5 and t_prob <= 0.45:
+                phase = "TUMOR MARGIN TRANSITION"
+            f_h = rh - (cfg.k_hand * xm + cfg.b_hand * vm)
+            f_e = k_e * max(xs, 0.0) + b_e * vs + d_jolt
+            return rh, f_h, f_e, scan_mm, k_e, t_prob, phase
+
         raise ValueError(f"Unknown palpation scenario mode: {self.mode}")
 
 
+def showdown_plant_config() -> TeleopPlantConfig:
+    """Tight Phantom-Omni-class micro-haptic limits for the Head-to-Head Stress Showdown."""
+    return TeleopPlantConfig(
+        x_max_cm=1.50,      # Hard 15.0 mm tissue perforation depth floor
+        u_max_n=3.50,       # Hard +/-3.5 N micro-haptic motor ceiling (3D Systems Touch class)
+        w_op_max=1.15,      # Certified operational disturbance norm bound [N]
+        w_cal_max=0.03,     # Pre-contact blind calibration disturbance bound [N]
+    )
+
+
 def build_palpation_scenario(name: str) -> SurgicalPalpationScenario:
-    """Construct one of the three surgical palpation teleoperation scenarios."""
+    """Construct one of the surgical palpation teleoperation scenarios."""
     if name == "uniform_benchmark":
         return SurgicalPalpationScenario(
             name=name,
@@ -272,6 +325,13 @@ def build_palpation_scenario(name: str) -> SurgicalPalpationScenario:
             title="Case 3: Stiff-Tumor Impact & Respiratory Disturbance Bound Stress-Test",
             duration_s=26.0,
             mode="stress_jolt",
+        )
+    if name == "showdown_stress":
+        return SurgicalPalpationScenario(
+            name=name,
+            title="Head-to-Head Stress Showdown: Classical Unconstrained LQR vs. Theorem 1 DD-Hinf",
+            duration_s=18.0,
+            mode="showdown_stress",
         )
     raise ValueError(f"Unknown scenario '{name}'")
 

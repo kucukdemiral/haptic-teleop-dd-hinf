@@ -26,7 +26,7 @@
       "method": "dd_hinf_fbsp",
       "feasible": true,
       "solver": "MOSEK",
-      "solve_time_ms": 445.86,
+      "solve_time_ms": 425.32,
       "alpha": 0.12,
       "gamma_certified": 0.5749,
       "gamma_true": 0.4753,
@@ -55,7 +55,7 @@
       "method": "berberich_dd_hinf",
       "feasible": true,
       "solver": "MOSEK",
-      "solve_time_ms": 373.68,
+      "solve_time_ms": 374.05,
       "alpha": 0.12,
       "gamma_certified": 0.6041,
       "gamma_true": 0.4776,
@@ -84,7 +84,7 @@
       "method": "nominal_ct_hinf",
       "feasible": true,
       "solver": "MOSEK",
-      "solve_time_ms": 42.77,
+      "solve_time_ms": 42.06,
       "alpha": 0.0,
       "gamma_certified": 0.4303,
       "gamma_true": 0.4828,
@@ -555,6 +555,122 @@
       "max_V_ratio": 0.3258231193505023,
       "peak_tumor_force_N": 0.9818829926165105,
       "mean_soft_force_N": 0.3076444598316148
+    }
+  },
+  "showdown_stress": {
+    "plant_config": {
+      "dt_s": 0.1,
+      "accel_gain_cm_s2_per_N": 4.0,
+      "viscous_damp_1_per_s": 2.0,
+      "weights": {
+        "eta1": 0.175,
+        "eta2": 0.175,
+        "delta1": 0.175,
+        "delta2": 0.175,
+        "beta": 0.3
+      },
+      "x_max_mm": 15.0,
+      "u_max_N": 3.5,
+      "w_op_max_N": 1.15,
+      "w_cal_max_N": 0.03
+    },
+    "calibration_smin": 1.855,
+    "dd_hinf_fbsp_syn": {
+      "method": "dd_hinf_fbsp",
+      "feasible": true,
+      "solver": "MOSEK",
+      "solve_time_ms": 440.92,
+      "alpha": 0.08,
+      "gamma_certified": 0.7135,
+      "gamma_true": 0.5208,
+      "gamma_gap_pct": 37.0,
+      "spectral_radius": 0.9245,
+      "K": [
+        [
+          2.8514,
+          1.8904,
+          -4.3806,
+          -1.0893,
+          -3.6436,
+          -0.8995
+        ],
+        [
+          0.074,
+          3.19,
+          -0.0978,
+          -0.007,
+          -5.4168,
+          -1.221
+        ]
+      ]
+    },
+    "berberich_syn": {
+      "method": "berberich_dd_hinf",
+      "feasible": true,
+      "solver": "MOSEK",
+      "solve_time_ms": 522.29,
+      "alpha": 0.08,
+      "gamma_certified": 0.8292,
+      "gamma_true": 0.5058,
+      "gamma_gap_pct": 63.95,
+      "spectral_radius": 0.922,
+      "K": [
+        [
+          3.9125,
+          -1.874,
+          -6.1812,
+          -1.33,
+          2.4815,
+          -0.6637
+        ],
+        [
+          0.0711,
+          3.3733,
+          -0.023,
+          0.004,
+          -5.2903,
+          -1.2375
+        ]
+      ]
+    },
+    "lqr_open_table_eig": 0.5483,
+    "dd_hinf_fbsp": {
+      "controller": "dd_hinf_fbsp",
+      "scenario": "showdown_stress",
+      "max_master_depth_mm": 9.75682330002836,
+      "max_slave_depth_mm": 10.191261348651077,
+      "depth_limit_mm": 15.0,
+      "depth_violations": 0,
+      "rms_sync_error_mm": 0.8054913650679887,
+      "max_sync_error_mm": 1.7288612133572374,
+      "rms_force_error_N": 0.5642093604867497,
+      "steady_force_error_N": 0.28464900962000517,
+      "max_u_cmd_N": 1.1536291720987668,
+      "max_u_applied_N": 1.1536291720987668,
+      "u_limit_N": 3.5,
+      "actuator_sat_steps": 0,
+      "max_V_ratio": 0.7759693591740379,
+      "peak_tumor_force_N": 0.7168628998844807,
+      "mean_soft_force_N": 0.14844809039345752
+    },
+    "unconstrained_lqr": {
+      "controller": "unconstrained_lqr",
+      "scenario": "showdown_stress",
+      "max_master_depth_mm": 12.809758728432339,
+      "max_slave_depth_mm": 19.564882773864568,
+      "depth_limit_mm": 15.0,
+      "depth_violations": 12,
+      "rms_sync_error_mm": 4.2214723722266125,
+      "max_sync_error_mm": 13.96355563525708,
+      "rms_force_error_N": 0.9106129249764179,
+      "steady_force_error_N": 0.6737984024686393,
+      "max_u_cmd_N": 47.02961721786936,
+      "max_u_applied_N": 3.5,
+      "u_limit_N": 3.5,
+      "actuator_sat_steps": 164,
+      "max_V_ratio": 0.0,
+      "peak_tumor_force_N": 1.9350297771210907,
+      "mean_soft_force_N": 0.18735432373757982
     }
   }
 }

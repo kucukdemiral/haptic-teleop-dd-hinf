@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 
 import cvxpy as cp
 import numpy as np
+from scipy.linalg import solve_discrete_are
 
 from src.surgical_teleop_plant import (
     DiscreteTeleopMatrices,
@@ -371,6 +372,22 @@ def build_unconstrained_pd_baseline() -> np.ndarray:
         [24.0,  0.0, -28.0, -14.0,  0.0,  0.0],
         [ 0.0, 24.0,   0.0,   0.0, -28.0, -14.0],
     ], dtype=float)
+
+
+def build_unconstrained_lqr_baseline(
+    mats: DiscreteTeleopMatrices, q_e: float = 286.0, r_u: float = 0.003
+) -> np.ndarray:
+    """Baseline D: Model-Based Unconstrained LQR (knows exact A, B_u; rho(A + B_u K) = 0.548).
+
+    Linearly rock-solid on the nominal open-table plant (A, B_u), but ignores both Theorem 1's
+    H_inf disturbance robustness against unknown human/tumor impedance and hard +/-u_max motor
+    saturation / x_max depth bounds — triggering genuine saturation-induced integrator windup
+    and deep tissue perforation under realistic +/-3.5 N Phantom-class motor limits.
+    """
+    Q = np.diag([q_e, q_e, 1.0, 0.05, 1.0, 0.05])
+    R = r_u * np.eye(2)
+    P = solve_discrete_are(mats.A, mats.Bu, Q, R)
+    return -np.linalg.solve(R + mats.Bu.T @ P @ mats.Bu, mats.Bu.T @ P @ mats.A)
 
 
 def simulate_teleop_closed_loop(

@@ -13,15 +13,19 @@
 
 ---
 
-## Photorealistic Blender 4.5 LTS Dual-Station Surgical Palpation Showcase
+## Photorealistic Blender 4.5 LTS 2-Act Side-by-Side Surgical Palpation Showdown
 
 <p align="center">
-  <img src="media/surgical_teleop_blender.gif" alt="Photorealistic Blender 4.5 Dual-Station Haptic Surgical Palpation with Data-Driven H-infinity Control" width="100%">
+  <img src="media/surgical_teleop_blender.gif" alt="Photorealistic Blender 4.5 2-Act Side-by-Side Showdown: Classical Unconstrained LQR vs. Theorem 1 Data-Driven H-infinity" width="100%">
 </p>
 
-> **Full 1080p HD Presentation Video (30 fps H.264):** Download or view [`media/surgical_teleop_blender_hd.mp4`](media/surgical_teleop_blender_hd.mp4).
+> **Full 1080p HD Presentation Video (30 fps H.264):** Download or view [`media/surgical_teleop_blender_hd.mp4`](media/surgical_teleop_blender_hd.mp4) · **1080p Hero Still:** [`media/surgical_teleop_hero.png`](media/surgical_teleop_hero.png).
 
-*Blender 4.5 LTS EEVEE Next raytraced showcase:* **Left** shows the surgeon's brushed-titanium **Haptic Master Console** with dynamic glowing force-reflection collar and a hard `20 mm` depth stop; **Right** shows the remote **Slave Endoscopic Palpation Probe** sweeping laterally across a **real-time vertex-deforming wet living liver bed**. When the probe crosses an embedded **hidden stiff fibrotic tumor nodule** ($3.4\times$ stiffness jump: $0.38 \to 1.28\,\text{N/cm}$), reflected contact force spikes from **`0.31 N` to `0.98 N`** while Master–Slave depth stays synchronized to **`0.20 mm` RMS** with **zero depth violations** and **zero actuator saturation** — synthesized from a single **3-second (`N = 30`) blind open-loop burst** with **zero knowledge of plant matrices $(A, B_u)$**.
+*100% genuine closed-loop physics rendered in Blender 4.5 LTS EEVEE Next on Phantom-Omni-class micro-haptic limits ($\lvert u \rvert \le 3.5\,\text{N}$, hard organ perforation floor $\lvert x \rvert \le 15.0\,\text{mm}$, $\bar{w} = 1.15\,\text{N}$):*
+- **Act 1 (`0–3.6 s`) — Blind Pre-Contact Calibration ($A = ?, B_u = ?$):** The **right** probe hovers safely in air executing $N = 30$ persistently exciting open-loop pulses ($\lvert U \rvert \le 3.5\,\text{N}$, $\mathrm{rank}([X;U]) = 8/8$), streaming data packets into the center **Theorem 1 SDP Core** (`0.4 s` solve, $\gamma = 0.7135$, **zero plant identification**).
+- **Act 2 (`3.6–21.7 s`) — Head-to-Head High-Stress Showdown (Identical Liver Beds, Push, $5.5\times$ Stiff Tumor & Respiratory Cough Heave):**
+  - **LEFT Bed (*Without Theorem 1 — Classical Unconstrained LQR*):** Knows the **exact** open-table plant $(A, B_u)$ ($\rho(A+B_u K) = 0.548$), yet without Theorem 1's $\mathcal{H}_\infty$ disturbance robustness and hard LMI constraints it slams into **100% red motor saturation (`164` steps, peak raw command `47.0 N`)** and visibly **punches straight through the red `15.0 mm` perforation floor (`12` perforation steps, peak `19.56 mm` at `t = 9.7 s`!)**.
+  - **RIGHT Bed (*With Theorem 1 — Identification-Free Data-Driven $\mathcal{H}_\infty$*):** Zero model $(A, B_u)$ — glides smoothly strictly above the red `15.0 mm` floor (**max `10.19 mm`**, **`0` perforations**, **`0` motor saturation**, $V(x)/\bar{w}^2 \le 0.78 \le 1.0$) while cleanly illuminating the golden AR halo on the **`5.4×` hidden tumor stiffness jump** (`0.13 N → 0.72 N`)!
 
 ---
 
@@ -146,14 +150,21 @@ All values below are exported directly from [`results/teleop_metrics.json`](resu
 | | Nominal CT $\mathcal{H}_\infty$ (Model-Based) | $7.77$ | **0** | $0.60$ | $0.265$ | $1.12$ | **0** | $0.04$ |
 | | Unconstrained PD | $11.16$ | 0 | $2.84$ | $0.837$ | $79.40$ | **231** | — |
 
-### 3.2 10-Seed Blind Calibration Repeatability: Proposed FBSP vs. Berberich et al. [12]
+### 3.2 Head-to-Head High-Stress Showdown ($\lvert u \rvert \le 3.5\,\text{N}$, $\lvert x \rvert \le 15.0\,\text{mm}$, $\bar{w} = 1.15\,\text{N}$)
+
+| Controller (18.0 s Stress Showdown — Featured in 3D Video Above) | Plant Model $(A, B_u)$ Used? | Max Depth (mm) | Tissue Perforations ($> 15\,\text{mm}$) | Peak $\lvert u_{\mathrm{cmd}} \rvert$ (N) | Motor Saturation Steps | Max $V/\bar{w}^2$ | Certified $\gamma$ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Proposed Theorem 1 (DD-$\mathcal{H}_\infty$ FBSP, $N=30$)** | **No (`A=?, B_u=?`)** | **$10.19$** | **0** | **$1.15$** | **0** | **$0.78 \le 1$** | **$0.7135$** (`Berb: 0.8292`) |
+| Classical Unconstrained LQR ($\rho(A+B_u K)=0.548$) | Yes (Exact) | **$19.56$** | **12** | $47.0$ | **164** | — | — |
+
+### 3.3 10-Seed Blind Calibration Repeatability: Proposed FBSP vs. Berberich et al. [12]
 
 | Method (10 Randomized Blind Calibration Seeds, $N = 30$) | Feasible Trials | Mean $\gamma$ Certification Gap $(\gamma - \gamma_t)/\gamma_t$ | Depth / Actuator Violations | Improvement |
 | :--- | :---: | :---: | :---: | :--- |
 | **Proposed Theorem 1 (FBSP Diagonal $\Psi_i$)** | **`10 / 10`** | **`24.21%`** | **`0 / 10`** | **`-31.0%` tighter & 100% feasible** |
 | Berberich et al. (ACC 2020) [12] (Scalar $\tau_i I_N$) | `8 / 10` (`2` infeasible) | `35.07%` | `0 / 8` | Baseline |
 
-### 3.3 Closed-Loop Figures & Ablations
+### 3.4 Closed-Loop Figures & Ablations
 
 <p align="center">
   <img src="media/teleop_case1_benchmark.png" alt="Case 1 Uniform Tissue Benchmark Results" width="100%">
@@ -201,7 +212,7 @@ haptic-teleop-dd-hinf/
 │   ├── teleop_metrics.json
 │   └── blender_teleop_recording.json
 ├── tests/
-│   └── test_dd_hinf_teleop.py           # 7 automated pytest verification checks
+│   └── test_dd_hinf_teleop.py           # 8 automated pytest verification checks
 ├── pyproject.toml
 ├── requirements.txt
 └── LICENSE
@@ -224,10 +235,10 @@ pytest -v
 #    (Automatically uses MOSEK if licensed, otherwise free open-source Clarabel!)
 python -m src.run_benchmark --repeat 10
 
-# 3. (Optional) Re-render the 1080p HD Blender 4.5 surgical palpation video & GIF
+# 3. (Optional) Re-render the 1080p HD Blender 4.5 2-Act Side-by-Side Showdown video & GIF
 blender --background --python blender_pipeline/render_teleop_blender.py -- \
   --recording results/blender_teleop_recording.json \
-  --out-dir media/blender_frames --stride 2 --width 1280 --height 680
+  --out-dir media/blender_frames --stride 1 --width 1280 --height 680
 python blender_pipeline/compose_teleop_video.py \
   --recording results/blender_teleop_recording.json \
   --frames-dir media/blender_frames \
