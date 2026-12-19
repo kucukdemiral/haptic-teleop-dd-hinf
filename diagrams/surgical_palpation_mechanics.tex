@@ -1,0 +1,88 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathmorphing,patterns,calc}
+
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{bluecol}{HTML}{2563EB}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{redcol}{HTML}{DC2626}
+\definecolor{liverpink}{HTML}{FECDD3}
+\definecolor{liveredge}{HTML}{BE123C}
+\definecolor{tumorfill}{HTML}{FDBA74}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >=Stealth,
+    spring/.style={decorate, decoration={zigzag, segment length=4.5pt, amplitude=3pt}, thick}
+]
+
+\node[font=\sffamily\bfseries\large, text=navy] at (7.0, 5.45)
+  {Bilateral Surgical Palpation Mechanics: Master Console $\leftrightarrow$ Compliant Liver \& Hidden Tumor};
+
+% ==================== LEFT: SURGEON MASTER STYLUS ====================
+\node[font=\sffamily\bfseries, text=bluecol] at (1.7, 4.60) {Surgeon Haptic Master Console};
+
+% Frame
+\draw[navy, very thick, rounded corners=4pt, fill=navy!6] (-0.3, 0.15) rectangle (3.7, 4.20);
+% Guide rail
+\draw[gray, line width=2pt] (0.95, 0.75) -- (0.95, 3.95);
+% Master mass block
+\draw[bluecol, very thick, fill=bluecol!18, rounded corners=4pt] (0.05, 2.05) rectangle (1.85, 2.95);
+\node[font=\scriptsize\bfseries, text=navy, align=center] at (0.95, 2.50) {Master Stylus\\$x_m, v_m$};
+
+% Surgeon Hand Force & Control Force arrows
+\draw[->, very thick, amber] (0.95, 3.92) -- (0.95, 3.00);
+\node[font=\scriptsize\bfseries, text=amber, align=left, anchor=west] at (1.12, 3.55)
+  {Hand $f_h = w_r$\\$r_h - k_h x_m - b_h v_m$};
+
+\draw[->, very thick, teal] (0.95, 1.05) -- (0.95, 2.00);
+\node[font=\scriptsize\bfseries, text=teal, align=left, anchor=west] at (1.12, 1.48)
+  {Haptic $u_m$\\$\lvert u_m \rvert \le 15\,\text{N}$};
+
+% Hard depth floor on Master
+\draw[redcol, dashed, very thick] (-0.15, 0.78) -- (3.55, 0.78);
+\node[font=\scriptsize\bfseries, text=redcol] at (1.7, 0.46) {Hard Stop $x_{\max} = 20\,\text{mm}$};
+
+% ==================== CENTER: DATA-DRIVEN H_INF LINK ====================
+\node[rectangle, rounded corners=6pt, draw=teal, fill=teal!12, very thick,
+      minimum width=3.1cm, minimum height=1.65cm, align=center] (link) at (6.8, 2.40)
+  {\textbf{DD-$\mathcal{H}_\infty$ Law}\\
+   $u = K x$\\[2pt]
+   {\scriptsize $x_m \leftrightarrow x_s$ ($0.20\,\text{mm}$ RMS)}\\
+   {\scriptsize $f_h \leftrightarrow f_e$ ($\gamma = 0.575$)}};
+
+\draw[<->, very thick, teal] (3.78, 2.45) -- node[above, font=\scriptsize\bfseries] {$x_m, u_m$} (link.west);
+\draw[<->, very thick, teal] (link.east) -- node[above, font=\scriptsize\bfseries] {$x_s, u_s$} (9.85, 2.45);
+
+% ==================== RIGHT: REMOTE SLAVE PROBE + LIVING LIVER & HIDDEN TUMOR ====================
+\node[font=\sffamily\bfseries, text=liveredge] at (12.3, 4.60) {Remote Endoscopic Organ Field};
+
+% Organ bed rectangle with soft parenchyma + hidden stiff tumor
+\draw[liveredge, very thick, fill=liverpink!70, rounded corners=5pt] (9.9, 0.15) rectangle (14.7, 2.05);
+% Hidden sub-surface stiff tumor nodule
+\draw[amber, very thick, dashed, fill=tumorfill!85] (12.90, 1.32) ellipse (1.12cm and 0.48cm);
+\node[font=\scriptsize\bfseries, text=navy, align=center] at (12.90, 1.32)
+  {Hidden Tumor\\$k_e = 1.28\,\text{N/cm}$};
+\node[font=\scriptsize, text=liveredge, align=center] at (10.85, 1.38)
+  {Soft Liver\\$0.38\,\text{N/cm}$};
+
+% Hard perforation ceiling at 20 mm inside organ
+\draw[redcol, dashed, very thick] (10.05, 0.68) -- (14.55, 0.68);
+\node[font=\scriptsize\bfseries, text=redcol] at (12.3, 0.40) {Perforation Floor $x_{\max} = 20\,\text{mm}$};
+
+% Slave probe shaft + scanning arrow
+\draw[navy, very thick, fill=navy!12, rounded corners=2pt] (12.40, 2.25) rectangle (12.74, 3.85);
+\fill[teal] (12.57, 2.13) circle (4.8pt);
+\draw[<->, thick, bluecol] (10.3, 4.02) -- node[above, font=\scriptsize\bfseries]
+  {Lateral Palpation Scan ($-24 \to +24\,\text{mm}$)} (14.3, 4.02);
+
+% Slave forces
+\draw[->, very thick, teal] (11.75, 3.25) -- node[left, font=\scriptsize\bfseries] {$u_s$} (12.35, 3.00);
+\draw[->, very thick, redcol] (13.30, 2.25) -- (12.82, 2.60);
+\node[font=\scriptsize\bfseries, text=redcol, align=left, anchor=west] at (13.30, 2.55)
+  {Tissue $f_e = w_d$\\$3.4\times$ jump!};
+
+\end{tikzpicture}
+\end{document}

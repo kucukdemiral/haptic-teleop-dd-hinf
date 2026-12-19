@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "haptic-teleop-dd-hinf"
+version = "1.0.0"
+description = "Identification-Free Data-Driven H-infinity Constrained Control for Haptic Surgical Palpation Teleoperation"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "cvxpy>=1.5",
+    "clarabel>=0.9",
+    "mujoco>=3.2",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

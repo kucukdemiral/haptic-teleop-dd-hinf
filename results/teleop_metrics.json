@@ -1,0 +1,560 @@
+{
+  "plant_config": {
+    "dt_s": 0.1,
+    "accel_gain_cm_s2_per_N": 4.0,
+    "viscous_damp_1_per_s": 2.0,
+    "weights": {
+      "eta1": 0.175,
+      "eta2": 0.175,
+      "delta1": 0.175,
+      "delta2": 0.175,
+      "beta": 0.3
+    },
+    "x_max_mm": 20.0,
+    "u_max_N": 15.0,
+    "w_op_max_N": 1.35,
+    "w_cal_max_N": 0.06
+  },
+  "calibration": {
+    "N_samples": 30,
+    "rank_xu": 8,
+    "rank_wu": 4,
+    "sigma_min_xu": 2.091
+  },
+  "synthesis": {
+    "dd_hinf_fbsp": {
+      "method": "dd_hinf_fbsp",
+      "feasible": true,
+      "solver": "MOSEK",
+      "solve_time_ms": 445.86,
+      "alpha": 0.12,
+      "gamma_certified": 0.5749,
+      "gamma_true": 0.4753,
+      "gamma_gap_pct": 20.95,
+      "spectral_radius": 0.8948,
+      "K": [
+        [
+          24.1422,
+          3.3558,
+          -24.8853,
+          -3.0902,
+          -2.9525,
+          0.1273
+        ],
+        [
+          0.0432,
+          19.3455,
+          -0.6923,
+          -0.0169,
+          -21.5588,
+          -2.6084
+        ]
+      ]
+    },
+    "berberich_dd_hinf": {
+      "method": "berberich_dd_hinf",
+      "feasible": true,
+      "solver": "MOSEK",
+      "solve_time_ms": 373.68,
+      "alpha": 0.12,
+      "gamma_certified": 0.6041,
+      "gamma_true": 0.4776,
+      "gamma_gap_pct": 26.49,
+      "spectral_radius": 0.8874,
+      "K": [
+        [
+          23.9233,
+          5.6292,
+          -23.7904,
+          -2.9802,
+          -3.0626,
+          0.1523
+        ],
+        [
+          0.9347,
+          20.0919,
+          -0.7746,
+          -0.0508,
+          -20.8796,
+          -2.4899
+        ]
+      ]
+    },
+    "nominal_ct_hinf": {
+      "method": "nominal_ct_hinf",
+      "feasible": true,
+      "solver": "MOSEK",
+      "solve_time_ms": 42.77,
+      "alpha": 0.0,
+      "gamma_certified": 0.4303,
+      "gamma_true": 0.4828,
+      "gamma_gap_pct": 0.0,
+      "spectral_radius": 0.9124,
+      "K": [
+        [
+          3.9413,
+          0.9087,
+          -5.2318,
+          -0.8757,
+          -1.1252,
+          -0.4473
+        ],
+        [
+          1.8005,
+          4.9674,
+          -2.0602,
+          -0.5819,
+          -6.3245,
+          -1.0611
+        ]
+      ]
+    }
+  },
+  "alpha_sweep": [
+    {
+      "alpha": 0.06,
+      "feasible": true,
+      "gamma_certified": 0.6314535971388984,
+      "gamma_true": 0.5196084643584057
+    },
+    {
+      "alpha": 0.09,
+      "feasible": true,
+      "gamma_certified": 0.5890117100777155,
+      "gamma_true": 0.489217776947131
+    },
+    {
+      "alpha": 0.12,
+      "feasible": true,
+      "gamma_certified": 0.5749107994701449,
+      "gamma_true": 0.47533101451920573
+    },
+    {
+      "alpha": 0.16,
+      "feasible": true,
+      "gamma_certified": 0.5783523220119857,
+      "gamma_true": 0.4810003149795469
+    },
+    {
+      "alpha": 0.2,
+      "feasible": true,
+      "gamma_certified": 0.6012652029622227,
+      "gamma_true": 0.4878511172214268
+    },
+    {
+      "alpha": 0.22,
+      "feasible": true,
+      "gamma_certified": 0.6225582188911881,
+      "gamma_true": 0.4915261338142677
+    },
+    {
+      "alpha": 0.26,
+      "feasible": true,
+      "gamma_certified": 0.7317306963243045,
+      "gamma_true": 0.5002575361784292
+    },
+    {
+      "alpha": 0.3,
+      "feasible": false,
+      "gamma_certified": Infinity,
+      "gamma_true": Infinity
+    }
+  ],
+  "n_sweep": [
+    {
+      "N": 12,
+      "feasible": true,
+      "gamma_certified": 0.6272486561606504,
+      "gamma_true": 0.48045493625849967,
+      "gamma_gap_pct": 30.553067275214996
+    },
+    {
+      "N": 16,
+      "feasible": true,
+      "gamma_certified": 0.6615062100615909,
+      "gamma_true": 0.4814235682005638,
+      "gamma_gap_pct": 37.40627874412739
+    },
+    {
+      "N": 20,
+      "feasible": true,
+      "gamma_certified": 0.6248562738935771,
+      "gamma_true": 0.47909205645638714,
+      "gamma_gap_pct": 30.425095860561246
+    },
+    {
+      "N": 24,
+      "feasible": true,
+      "gamma_certified": 0.5991691450400743,
+      "gamma_true": 0.4776600029045683,
+      "gamma_gap_pct": 25.438416739235
+    },
+    {
+      "N": 30,
+      "feasible": true,
+      "gamma_certified": 0.6404582641523567,
+      "gamma_true": 0.47927277152150694,
+      "gamma_gap_pct": 33.63126432556304
+    },
+    {
+      "N": 36,
+      "feasible": true,
+      "gamma_certified": 0.5772186773151813,
+      "gamma_true": 0.4756019331176073,
+      "gamma_gap_pct": 21.36592329040137
+    }
+  ],
+  "cases": {
+    "uniform_benchmark": {
+      "dd_hinf_fbsp": {
+        "controller": "dd_hinf_fbsp",
+        "scenario": "uniform_benchmark",
+        "max_master_depth_mm": 8.636363636325964,
+        "max_slave_depth_mm": 8.636363636264395,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.1994369188360562,
+        "max_sync_error_mm": 0.797196916273931,
+        "rms_force_error_N": 0.11167147683933204,
+        "steady_force_error_N": 3.981445173550924e-11,
+        "max_u_cmd_N": 1.8237772788339892,
+        "max_u_applied_N": 1.8237772788339892,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.38724413066300634,
+        "peak_tumor_force_N": 0.8636363636273386,
+        "mean_soft_force_N": 0.8227542099496206
+      },
+      "berberich_dd_hinf": {
+        "controller": "berberich_dd_hinf",
+        "scenario": "uniform_benchmark",
+        "max_master_depth_mm": 8.6363678077701,
+        "max_slave_depth_mm": 8.636363646155926,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.21152753829220744,
+        "max_sync_error_mm": 0.868376391680719,
+        "rms_force_error_N": 0.10569046997205855,
+        "steady_force_error_N": 3.411404492226211e-12,
+        "max_u_cmd_N": 1.9662631748053074,
+        "max_u_applied_N": 1.9662631748053074,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.37471185512144545,
+        "peak_tumor_force_N": 0.8636363646211238,
+        "mean_soft_force_N": 0.825711544590029
+      },
+      "nominal_ct_hinf": {
+        "controller": "nominal_ct_hinf",
+        "scenario": "uniform_benchmark",
+        "max_master_depth_mm": 8.636531016533786,
+        "max_slave_depth_mm": 8.636363642497018,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.39697407804301205,
+        "max_sync_error_mm": 1.8490056307135063,
+        "rms_force_error_N": 0.13221615088829322,
+        "steady_force_error_N": 1.5143128232845509e-10,
+        "max_u_cmd_N": 0.8636394661739295,
+        "max_u_applied_N": 0.8636394661739295,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.04116187539913328,
+        "peak_tumor_force_N": 0.8636363642517584,
+        "mean_soft_force_N": 0.81330404508139
+      },
+      "unconstrained_pd": {
+        "controller": "unconstrained_pd",
+        "scenario": "uniform_benchmark",
+        "max_master_depth_mm": 10.446770785966944,
+        "max_slave_depth_mm": 12.324961016682913,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 2.5964159790993087,
+        "max_sync_error_mm": 9.423176849519109,
+        "rms_force_error_N": 0.9872000689014518,
+        "steady_force_error_N": 0.9364939862446765,
+        "max_u_cmd_N": 78.24832613244993,
+        "max_u_applied_N": 15.0,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 272,
+        "max_V_ratio": 0.0,
+        "peak_tumor_force_N": 1.5635192928160984,
+        "mean_soft_force_N": 0.796478239786303
+      }
+    },
+    "tumor_palpation": {
+      "dd_hinf_fbsp": {
+        "controller": "dd_hinf_fbsp",
+        "scenario": "tumor_palpation",
+        "max_master_depth_mm": 8.538382945589314,
+        "max_slave_depth_mm": 8.657952820985772,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.20093452698416042,
+        "max_sync_error_mm": 0.5747021003042736,
+        "rms_force_error_N": 0.3215259966857542,
+        "steady_force_error_N": 0.06856885877901585,
+        "max_u_cmd_N": 0.984484186503527,
+        "max_u_applied_N": 0.984484186503527,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.35645439698546094,
+        "peak_tumor_force_N": 0.9801789631222236,
+        "mean_soft_force_N": 0.3072057827670753
+      },
+      "berberich_dd_hinf": {
+        "controller": "berberich_dd_hinf",
+        "scenario": "tumor_palpation",
+        "max_master_depth_mm": 8.545624479467204,
+        "max_slave_depth_mm": 8.667665702795478,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.21282102902634625,
+        "max_sync_error_mm": 0.6146009810297306,
+        "rms_force_error_N": 0.320063041001786,
+        "steady_force_error_N": 0.06824212566518567,
+        "max_u_cmd_N": 1.01675228791232,
+        "max_u_applied_N": 1.01675228791232,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.34612116860192016,
+        "peak_tumor_force_N": 0.9827997397487886,
+        "mean_soft_force_N": 0.3091936185256705
+      },
+      "nominal_ct_hinf": {
+        "controller": "nominal_ct_hinf",
+        "scenario": "tumor_palpation",
+        "max_master_depth_mm": 8.678985146117228,
+        "max_slave_depth_mm": 9.143519872219008,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.42079920549446936,
+        "max_sync_error_mm": 1.1195891752885716,
+        "rms_force_error_N": 0.32316529383898246,
+        "steady_force_error_N": 0.06901747007991813,
+        "max_u_cmd_N": 0.9708244202947194,
+        "max_u_applied_N": 0.9708244202947194,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.03879377655181777,
+        "peak_tumor_force_N": 0.9631552075449052,
+        "mean_soft_force_N": 0.3038621220859378
+      },
+      "unconstrained_pd": {
+        "controller": "unconstrained_pd",
+        "scenario": "tumor_palpation",
+        "max_master_depth_mm": 9.657217282917665,
+        "max_slave_depth_mm": 9.91210592980632,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 2.6724839272885457,
+        "max_sync_error_mm": 10.541859569740684,
+        "rms_force_error_N": 1.0408345753637251,
+        "steady_force_error_N": 1.0708868815962682,
+        "max_u_cmd_N": 79.59941711236377,
+        "max_u_applied_N": 15.0,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 273,
+        "max_V_ratio": 0.0,
+        "peak_tumor_force_N": 1.8885881123218238,
+        "mean_soft_force_N": 0.3020016755662062
+      }
+    },
+    "stress_jolt": {
+      "dd_hinf_fbsp": {
+        "controller": "dd_hinf_fbsp",
+        "scenario": "stress_jolt",
+        "max_master_depth_mm": 7.46288763700438,
+        "max_slave_depth_mm": 7.538442450655837,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.2791608291285428,
+        "max_sync_error_mm": 0.7263751504469211,
+        "rms_force_error_N": 0.2446218542785557,
+        "steady_force_error_N": 0.1511206641346676,
+        "max_u_cmd_N": 1.6994080216312777,
+        "max_u_applied_N": 1.6994080216312777,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.36926990350256444,
+        "peak_tumor_force_N": 1.1015873783703105,
+        "mean_soft_force_N": 0.0
+      },
+      "berberich_dd_hinf": {
+        "controller": "berberich_dd_hinf",
+        "scenario": "stress_jolt",
+        "max_master_depth_mm": 7.464366131174534,
+        "max_slave_depth_mm": 7.542252079217253,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.29655663055633275,
+        "max_sync_error_mm": 0.791059601419589,
+        "rms_force_error_N": 0.2404903922215942,
+        "steady_force_error_N": 0.13129822446992337,
+        "max_u_cmd_N": 1.9174027770051092,
+        "max_u_applied_N": 1.9174027770051092,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.3572469755093031,
+        "peak_tumor_force_N": 1.1010752227787115,
+        "mean_soft_force_N": 0.0
+      },
+      "nominal_ct_hinf": {
+        "controller": "nominal_ct_hinf",
+        "scenario": "stress_jolt",
+        "max_master_depth_mm": 7.567434090171438,
+        "max_slave_depth_mm": 7.773298937714238,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 0.6048829654493254,
+        "max_sync_error_mm": 1.6834469035478854,
+        "rms_force_error_N": 0.2649738304310069,
+        "steady_force_error_N": 0.21632496330566164,
+        "max_u_cmd_N": 1.1241503892813896,
+        "max_u_applied_N": 1.1241503892813896,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 0,
+        "max_V_ratio": 0.04147335306212438,
+        "peak_tumor_force_N": 1.0857780814881068,
+        "mean_soft_force_N": 0.0
+      },
+      "unconstrained_pd": {
+        "controller": "unconstrained_pd",
+        "scenario": "stress_jolt",
+        "max_master_depth_mm": 9.662096539864443,
+        "max_slave_depth_mm": 11.155673672598546,
+        "depth_limit_mm": 20.0,
+        "depth_violations": 0,
+        "rms_sync_error_mm": 2.840270825884393,
+        "max_sync_error_mm": 9.871502288469575,
+        "rms_force_error_N": 0.8365217979318562,
+        "steady_force_error_N": 0.7396686339020214,
+        "max_u_cmd_N": 79.40455591995008,
+        "max_u_applied_N": 15.0,
+        "u_limit_N": 15.0,
+        "actuator_sat_steps": 231,
+        "max_V_ratio": 0.0,
+        "peak_tumor_force_N": 2.021690712274599,
+        "mean_soft_force_N": 0.0
+      }
+    }
+  },
+  "repeatability_10seed": {
+    "n_trials": 10,
+    "fbsp_feasible": 10,
+    "berberich_feasible": 8,
+    "fbsp_mean_gap_pct": 24.21,
+    "berberich_mean_gap_pct": 35.07,
+    "fbsp_gap_reduction_pct": 30.98,
+    "fbsp_gaps_pct": [
+      21.41,
+      22.65,
+      22.8,
+      27.42,
+      27.8,
+      26.84,
+      28.05,
+      21.74,
+      22.31,
+      21.05
+    ],
+    "berberich_gaps_pct": [
+      29.45,
+      33.32,
+      29.62,
+      0.0,
+      43.09,
+      42.26,
+      0.0,
+      26.76,
+      32.82,
+      43.25
+    ],
+    "fbsp_gamma_cert": [
+      0.577,
+      0.5852,
+      0.5849,
+      0.6088,
+      0.6114,
+      0.6058,
+      0.6122,
+      0.5789,
+      0.5823,
+      0.5754
+    ],
+    "berberich_gamma_cert": [
+      0.6198,
+      0.6415,
+      0.6216,
+      0.0,
+      0.6935,
+      0.6856,
+      0.0,
+      0.6055,
+      0.638,
+      0.6935
+    ],
+    "repeat_depth_violations": 0,
+    "repeat_sat_steps": 0
+  },
+  "u_max_sweep": {
+    "10N": {
+      "controller": "u_max_10",
+      "scenario": "tumor_palpation",
+      "max_master_depth_mm": 8.54601571955792,
+      "max_slave_depth_mm": 8.70371176478153,
+      "depth_limit_mm": 20.0,
+      "depth_violations": 0,
+      "rms_sync_error_mm": 0.2716725355216733,
+      "max_sync_error_mm": 0.7746056187055279,
+      "rms_force_error_N": 0.32157269001590894,
+      "steady_force_error_N": 0.06922626379996528,
+      "max_u_cmd_N": 0.9804688585541523,
+      "max_u_applied_N": 0.9804688585541523,
+      "u_limit_N": 10.0,
+      "actuator_sat_steps": 0,
+      "max_V_ratio": 0.4013059747495326,
+      "peak_tumor_force_N": 0.9773781160284002,
+      "mean_soft_force_N": 0.30658222052658196
+    },
+    "15N": {
+      "controller": "u_max_15",
+      "scenario": "tumor_palpation",
+      "max_master_depth_mm": 8.538382945589314,
+      "max_slave_depth_mm": 8.657952820985772,
+      "depth_limit_mm": 20.0,
+      "depth_violations": 0,
+      "rms_sync_error_mm": 0.20093452698416042,
+      "max_sync_error_mm": 0.5747021003042736,
+      "rms_force_error_N": 0.3215259966857542,
+      "steady_force_error_N": 0.06856885877901585,
+      "max_u_cmd_N": 0.984484186503527,
+      "max_u_applied_N": 0.984484186503527,
+      "u_limit_N": 15.0,
+      "actuator_sat_steps": 0,
+      "max_V_ratio": 0.35645439698546094,
+      "peak_tumor_force_N": 0.9801789631222236,
+      "mean_soft_force_N": 0.3072057827670753
+    },
+    "22N": {
+      "controller": "u_max_22",
+      "scenario": "tumor_palpation",
+      "max_master_depth_mm": 8.534592094613298,
+      "max_slave_depth_mm": 8.627306567832802,
+      "depth_limit_mm": 20.0,
+      "depth_violations": 0,
+      "rms_sync_error_mm": 0.15588484906216912,
+      "max_sync_error_mm": 0.4468857995897819,
+      "rms_force_error_N": 0.321486329862893,
+      "steady_force_error_N": 0.06833854688101247,
+      "max_u_cmd_N": 1.1608362887319625,
+      "max_u_applied_N": 1.1608362887319625,
+      "u_limit_N": 22.0,
+      "actuator_sat_steps": 0,
+      "max_V_ratio": 0.3258231193505023,
+      "peak_tumor_force_N": 0.9818829926165105,
+      "mean_soft_force_N": 0.3076444598316148
+    }
+  }
+}

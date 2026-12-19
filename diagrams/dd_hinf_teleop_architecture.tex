@@ -1,0 +1,100 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{teallight}{HTML}{CCFBF1}
+\definecolor{bluecol}{HTML}{2563EB}
+\definecolor{bluelight}{HTML}{DBEAFE}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{amberlight}{HTML}{FEF3C7}
+\definecolor{redcol}{HTML}{DC2626}
+\definecolor{redlight}{HTML}{FEE2E2}
+\definecolor{slatebg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\small,
+    >=Stealth,
+    box/.style={rectangle, rounded corners=6pt, draw=#1, fill=#1!10, very thick,
+                minimum height=1.25cm, align=center, inner sep=7pt},
+    darkbox/.style={rectangle, rounded corners=6pt, draw=navy, fill=navy, text=white,
+                very thick, minimum height=1.15cm, align=center, inner sep=7pt},
+    arr/.style={->, very thick, color=navy},
+    darr/.style={->, very thick, dashed, color=teal}
+]
+
+% Title Banner
+\node[font=\sffamily\bfseries\large, text=navy] (title) at (6.2, 6.2)
+  {Identification-Free Data-Driven $\mathcal{H}_\infty$ Control for Haptic Surgical Palpation (Theorem 1)};
+
+% ==================== PHASE 1: BLIND PRE-CONTACT CALIBRATION ====================
+\node[box=bluecol, minimum width=3.7cm] (pe) at (-1.3, 4.0)
+  {\textbf{1. Blind Pre-Contact PE Burst}\\
+   $N = 30$ samples ($3.0\,\text{s}$), $\lvert u \rvert \le u_{\max}$\\
+   Unknown $\lVert w_k \rVert_2 \le w_{\mathrm{cal}}$};
+
+\node[box=teal, minimum width=4.8cm] (sdp) at (6.0, 4.0)
+  {\textbf{2. One-Shot Theorem 1 SDP (FBSP)}\\
+   Zero knowledge of $(A, B_u)$; uses $(X, X_+, U)$\\
+   Eqs.\ (12), (28)–(31): $\min \gamma$ s.t.\ $XM = Y$\\
+   $\mathcal{E}(P,\bar{w}^2) \subseteq \mathcal{X} \cap \mathcal{U}$};
+
+\node[darkbox, minimum width=3.6cm] (gain) at (13.3, 4.0)
+  {\textbf{3. Static Feedback Gain}\\
+   $K = U M Y^{-1} \in \mathbb{R}^{2\times 6}$\\
+   $\mathcal{E}(P,\bar{w}^2)$ Certified};
+
+\draw[arr] (pe.east) -- node[above, font=\scriptsize\bfseries, text=bluecol] {$(X, X_+, U)$} (sdp.west);
+\draw[arr] (sdp.east) -- node[above, font=\scriptsize\bfseries, text=teal] {$M, Y, Q_2$} (gain.west);
+
+% Phase 1 Frame
+\begin{scope}[on background layer]
+  \node[fit=(pe)(sdp)(gain), rounded corners=9pt, draw=bordergray, dashed, very thick,
+        fill=slatebg, inner sep=12pt,
+        label={[font=\sffamily\scriptsize\bfseries, text=bluecol, anchor=north west]north west:PHASE 1: OFFLINE BLIND CALIBRATION (NO SYSTEM IDENTIFICATION)}] (p1box) {};
+\end{scope}
+
+% ==================== PHASE 2: REAL-TIME BILATERAL SURGERY ====================
+\node[box=amber, minimum width=3.4cm] (master) at (0.3, 0.2)
+  {\textbf{Surgeon Master Console}\\
+   Haptic Stylus $(x_m, v_m)$\\
+   Hand Force $f_h = r_h - k_h x_m - b_h v_m$};
+
+\node[box=teal, minimum width=3.9cm] (ctrl) at (6.0, 0.2)
+  {\textbf{Data-Driven $\mathcal{H}_\infty$ Law}\\
+   $u_k = K x_k = \begin{bmatrix} u_m \\ u_s \end{bmatrix}$\\
+   $\lvert u_m \rvert, \lvert u_s \rvert \le 15\,\text{N}$ (0 sat.)};
+
+\node[box=redcol, minimum width=3.9cm] (slave) at (12.1, 0.2)
+  {\textbf{Remote Slave \& Organ Bed}\\
+   Probe $(x_s, v_s)$, Depth $\lvert x_s \rvert \le 20\,\text{mm}$\\
+   Soft Liver $\to$ Stiff Tumor $f_e(y)$};
+
+\node[box=bluecol, minimum width=5.6cm, minimum height=0.95cm] (aug) at (6.0, -2.05)
+  {\textbf{Augmented Tracking-Error Filter (Eq.\ 43)}\\
+   $e_m^+ = e_m + T_s(f_h - x_m),\quad e_s^+ = e_s + T_s(f_h - x_s)$};
+
+% Connections Phase 1 -> Phase 2
+\draw[darr] (gain.south) -- ++(0, -0.75) -| node[pos=0.25, above, font=\scriptsize\bfseries, text=teal]
+  {Deploy $K$ ($\mu\text{s}$ online eval)} (ctrl.north);
+
+% Closed-loop connections
+\draw[arr] (ctrl.west) -- node[above, font=\scriptsize\bfseries, text=navy] {$u_m$} (master.east);
+\draw[arr] (ctrl.east) -- node[above, font=\scriptsize\bfseries, text=navy] {$u_s$} (slave.west);
+
+\draw[arr] (master.south) |- node[pos=0.25, left, font=\scriptsize, text=amber] {$(x_m, v_m, f_h)$} (aug.west);
+\draw[arr] (slave.south) |- node[pos=0.25, right, font=\scriptsize, text=redcol] {$(x_s, v_s, f_e)$} (aug.east);
+\draw[arr] (aug.north) -- node[right, font=\scriptsize\bfseries, text=bluecol] {$x_k = [e_m, e_s, x_m, v_m, x_s, v_s]^\top$} (ctrl.south);
+
+% Phase 2 Frame
+\begin{scope}[on background layer]
+  \node[fit=(master)(ctrl)(slave)(aug), rounded corners=9pt, draw=teal!60, very thick,
+        fill=teallight!22, inner sep=13pt,
+        label={[font=\sffamily\scriptsize\bfseries, text=teal, anchor=south west]south west:PHASE 2: REAL-TIME CLOSED-LOOP BILATERAL PALPATION ($T_s = 0.1\,\text{s}$, ZERO SATURATION)}] (p2box) {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

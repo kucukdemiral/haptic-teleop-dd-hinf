@@ -1,0 +1,82 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{bluecol}{HTML}{2563EB}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{redcol}{HTML}{DC2626}
+\definecolor{slatebg}{HTML}{F8FAFC}
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily\small, >=Stealth]
+
+% Title
+\node[font=\sffamily\bfseries\large, text=navy] at (6.6, 5.4)
+  {Full-Block S-Procedure (FBSP) LFT Certification \& Nested Invariant Ellipsoid};
+
+% ==================== LEFT: LFT DATA UNCERTAINTY BLOCK ====================
+\node[rectangle, rounded corners=6pt, draw=amber, fill=amber!14, very thick,
+      minimum width=3.8cm, minimum height=1.2cm, align=center] (Wblk) at (1.5, 3.6)
+  {\textbf{Unknown Data Noise $W \in \mathcal{W}$}\\
+   $\lVert w_k \rVert_2 \le w_{\mathrm{cal}}$, $k=0,\dots,N{-}1$};
+
+\node[rectangle, rounded corners=6pt, draw=navy, fill=bluecol!10, very thick,
+      minimum width=4.6cm, minimum height=1.85cm, align=center] (Gblk) at (1.5, 0.8)
+  {\textbf{Data-Parametrized Loop $\mathcal{G}(M,Y,Q)$}\\
+   $A_{\mathrm{cl}} = (X_+ - B_w W)\,G,\;\; XM = Y$\\[2pt]
+   $K = U M Y^{-1}$};
+
+\draw[->, very thick, amber] ($(Gblk.north)+(-1.1,0)$) -- node[left, font=\scriptsize\bfseries] {$M$} ($(Wblk.south)+(-1.1,0)$);
+\draw[->, very thick, amber] ($(Wblk.south)+(1.1,0)$) -- node[right, font=\scriptsize\bfseries] {$-B_w W$} ($(Gblk.north)+(1.1,0)$);
+
+\node[rectangle, rounded corners=6pt, draw=teal, fill=teal!12, very thick,
+      minimum width=4.8cm, align=center, inner sep=6pt] (fbsp) at (1.5, -1.75)
+  {\textbf{Full-Block Multiplier (Lemma 6 / Eq.\ 28)}\\
+   $\Psi_i = \mathrm{diag}(\psi_{i,0},\dots,\psi_{i,N-1}) \succ 0$\\
+   $\Pi_i = -w_{\mathrm{cal}}^2\!\left(\sum_k \psi_{i,k}\right) I_{m_w} \prec 0$\\
+   {\scriptsize Strictly tighter than scalar Berberich $\tau_i I_N$}};
+
+\draw[->, very thick, teal] (Gblk.south) -- (fbsp.north);
+
+% Arrow linking left LFT/FBSP to right Nested Ellipsoid
+\draw[->, line width=2.2pt, color=navy] (4.3, 1.3) -- node[above, font=\scriptsize\bfseries, align=center]
+  {Theorem 1\\Eqs.\ (12), (29)–(31)} (7.1, 1.3);
+
+% ==================== RIGHT: NESTED CONTROLLED-INVARIANT ELLIPSOID ====================
+\begin{scope}[shift={(10.4, 1.3)}]
+  % Axes
+  \draw[->, thick, gray] (-3.1, 0) -- (3.2, 0) node[right, font=\scriptsize\bfseries, text=navy] {$x_m$};
+  \draw[->, thick, gray] (0, -3.1) -- (0, 3.2) node[above, font=\scriptsize\bfseries, text=navy] {$x_s$};
+
+  % Hard state box X = {x : |x_m|, |x_s| <= x_max}
+  \draw[redcol, dashed, very thick] (-2.35, -2.35) rectangle (2.35, 2.35);
+  \node[font=\scriptsize\bfseries, text=redcol, fill=white, inner sep=1.5pt, anchor=north west] at (-2.28, 2.26)
+    {$\mathcal{X}: \lvert x_m \rvert, \lvert x_s \rvert \le 20\,\text{mm}$};
+
+  % Input strip U = {x : |K x| <= u_max}
+  \draw[bluecol, dotted, very thick] (-2.85, -1.45) -- (1.45, 2.85);
+  \draw[bluecol, dotted, very thick] (-1.45, -2.85) -- (2.85, 1.45);
+  \node[font=\scriptsize\bfseries, text=bluecol, fill=white, inner sep=1.5pt, rotate=45] at (-1.10, 0.72)
+    {$\mathcal{U}: \lvert u_m \rvert, \lvert u_s \rvert \le 15\,\text{N}$};
+
+  % Controlled-invariant ellipsoid E(P, w_bar^2) rotated along sync diagonal x_m = x_s
+  \draw[rotate=45, draw=teal, fill=teal!20, very thick] (0, 0) ellipse (2.90cm and 0.95cm);
+  \node[font=\scriptsize\bfseries, text=teal!80!black, rotate=45] at (0.35, -0.35)
+    {$\mathcal{E}(P, \bar{w}^2): x^\top P x \le \bar{w}^2$};
+
+  % Sample safe closed-loop surgical palpation trajectory trapped strictly inside!
+  \draw[navy, very thick] plot[smooth] coordinates {
+    (0.0, 0.0) (0.55, 0.48) (1.05, 1.00) (1.28, 1.25) (1.15, 1.12) (1.40, 1.38) (0.30, 0.28)
+  };
+  \fill[navy] (1.40, 1.38) circle (2.2pt);
+
+  \node[rectangle, rounded corners=4pt, draw=teal, fill=white, font=\scriptsize, align=center, inner sep=4pt]
+    at (0.0, -3.55)
+    {$\Delta V < \alpha(\bar{w}^2 - V) \implies \mathcal{E}(P, \bar{w}^2) \subseteq \mathcal{X} \cap \mathcal{U}$\\
+     \textbf{0 Depth Violations \& 0 Actuator Saturation}};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
